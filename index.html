@@ -614,8 +614,8 @@ h2 {
   justify-content: center;
 }
 
-.project-thumb { width: 100%; height: 100%; object-fit: contain; display: block; }
-.project-thumb-fallback { display: none; padding: 16px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+.project-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+.project-thumb-fallback { display: none; padding: 16px; text-align: center; font-size: 0.82rem; color: var(--muted); }
 .project-thumb-wrap.is-missing .project-thumb { display: none; }
 .project-thumb-wrap.is-missing .project-thumb-fallback { display: block; }
 
@@ -822,7 +822,7 @@ footer {
           <a class="btn ghost" href="#contact">Contact Me</a>
         </div>
         <div class="mini-stats">
-          <div><strong>13</strong><span>Total Projects</span></div>
+          <div><strong id="heroTotalProjects">13</strong><span>Total Projects</span></div>
           <div><strong>06</strong><span>Tech Tracks</span></div>
           <div><strong>Rewari</strong><span>Haryana</span></div>
         </div>
@@ -1037,6 +1037,52 @@ footer {
 </footer>
 
 <script>
+// Helper: generates a crisp dark-gold SVG preview image when no real screenshot is attached
+function makePreviewSVG(category, title, accentHex) {
+  const safeCat = String(category).toUpperCase().replace(/&/g, "&amp;");
+  const safeTitle = String(title).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0b0e15"/>
+          <stop offset="100%" stop-color="#06070a"/>
+        </linearGradient>
+        <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${accentHex}" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="${accentHex}" stop-opacity="0.2"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#bg)"/>
+      <rect x="28" y="28" width="584" height="424" rx="18" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+      <rect x="52" y="54" width="120" height="28" rx="14" fill="${accentHex}" fill-opacity="0.16" stroke="${accentHex}" stroke-opacity="0.5"/>
+      <text x="112" y="73" fill="${accentHex}" font-family="Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">${safeCat}</text>
+      <circle cx="540" cy="68" r="6" fill="rgba(255,255,255,0.18)"/>
+      <circle cx="562" cy="68" r="6" fill="rgba(255,255,255,0.18)"/>
+      <circle cx="584" cy="68" r="6" fill="${accentHex}" fill-opacity="0.7"/>
+      <text x="52" y="132" fill="#f3f5f9" font-family="Arial, sans-serif" font-size="26" font-weight="700">${safeTitle}</text>
+      <rect x="52" y="168" width="168" height="72" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.07)"/>
+      <rect x="236" y="168" width="168" height="72" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.07)"/>
+      <rect x="420" y="168" width="168" height="72" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.07)"/>
+      <rect x="70" y="190" width="60" height="10" rx="5" fill="rgba(255,255,255,0.18)"/>
+      <rect x="70" y="210" width="110" height="14" rx="7" fill="${accentHex}" fill-opacity="0.75"/>
+      <rect x="254" y="190" width="60" height="10" rx="5" fill="rgba(255,255,255,0.18)"/>
+      <rect x="254" y="210" width="94" height="14" rx="7" fill="#fbbf24" fill-opacity="0.75"/>
+      <rect x="438" y="190" width="60" height="10" rx="5" fill="rgba(255,255,255,0.18)"/>
+      <rect x="438" y="210" width="122" height="14" rx="7" fill="rgba(255,255,255,0.45)"/>
+      <rect x="52" y="264" width="536" height="156" rx="14" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.06)"/>
+      <rect x="92" y="346" width="42" height="52" rx="6" fill="url(#bar)"/>
+      <rect x="160" y="316" width="42" height="82" rx="6" fill="url(#bar)"/>
+      <rect x="228" y="332" width="42" height="66" rx="6" fill="url(#bar)"/>
+      <rect x="296" y="294" width="42" height="104" rx="6" fill="url(#bar)"/>
+      <rect x="364" y="310" width="42" height="88" rx="6" fill="url(#bar)"/>
+      <rect x="432" y="284" width="42" height="114" rx="6" fill="url(#bar)"/>
+      <rect x="500" y="302" width="42" height="96" rx="6" fill="url(#bar)"/>
+      <text x="52" y="446" fill="#9aa3b5" font-family="Arial, sans-serif" font-size="13">Replace with real screenshot in PROJECTS array</text>
+    </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+}
+
 const PROJECTS = [
   {
     id: 1,
@@ -1044,7 +1090,7 @@ const PROJECTS = [
     title: "Sales Performance Dashboard",
     description: "Sales by region, product and month, with profit margin and target vs actual.",
     skills: ["Pivot Tables", "XLOOKUP", "Slicers", "Charts"],
-    image: "PASTE_PROJECT_1_BASE64_HERE",
+    image: "",
     link: "https://github.com/namankashana/Sales-Performance-Dashboard"
   },
   {
@@ -1053,7 +1099,7 @@ const PROJECTS = [
     title: "HR Attrition Dashboard",
     description: "Who is leaving, broken down by department, age, tenure and salary band.",
     skills: ["Power Query", "COUNTIFS", "Conditional Formatting"],
-    image: "PASTE_PROJECT_2_BASE64_HERE",
+    image: "",
     link: "https://github.com/namankashana/HR-ATTRITION-DASHBOARD"
   },
   {
@@ -1062,7 +1108,7 @@ const PROJECTS = [
     title: "Retail Sales and Profit Analysis",
     description: "Revenue trends, top products and loss-making categories.",
     skills: ["Star Schema", "DAX", "Drill-through"],
-    image: "PASTE_PROJECT_3_BASE64_HERE",
+    image: "",
     link: "https://github.com/namankashana/Retail-Sales-and-Profit-Analysis"
   },
   {
@@ -1071,7 +1117,7 @@ const PROJECTS = [
     title: "Customer Churn Dashboard",
     description: "Churn rate by plan, tenure and payment method.",
     skills: ["DAX Measures", "Segmentation"],
-    image: "PASTE_PROJECT_4_BASE64_HERE",
+    image: "",
     link: "https://github.com/namankashana/Customer-Churn-Dashboard"
   },
   {
@@ -1080,7 +1126,7 @@ const PROJECTS = [
     title: "Financial Performance Report",
     description: "Profit and loss, budget vs actual and year-on-year growth.",
     skills: ["Time Intelligence", "Matrix Visuals"],
-    image: "Screenshot 2026-12-15 at 9.20.44\u202fPM.png",
+    image: "",
     link: "https://github.com/namankashana/Financial-Performance-Report"
   },
   {
@@ -1089,7 +1135,7 @@ const PROJECTS = [
     title: "Supply Chain and Inventory Dashboard",
     description: "Stock levels, delivery delays and supplier performance.",
     skills: ["Data Modelling", "KPI Cards", "Tooltips"],
-    image: "PASTE_PROJECT_6_BASE64_HERE",
+    image: "",
     link: "https://github.com/namankashana/Supply-Chain-and-Inventory-Dashboard"
   },
   {
@@ -1098,7 +1144,7 @@ const PROJECTS = [
     title: "E-commerce Sales Analysis",
     description: "Customers, orders, products and payments, used to find repeat buyers and best sellers.",
     skills: ["Joins", "CTEs", "Window Functions"],
-    image: "PASTE_PROJECT_7_BASE64_HERE",
+    image: "",
     link: "https://github.com/namankashana/E-commerce-Sales-Analysis"
   },
   {
@@ -1107,7 +1153,7 @@ const PROJECTS = [
     title: "Hospital Operations Analysis",
     description: "Patient visits, waiting times, department load and billing.",
     skills: ["Subqueries", "Views", "Stored Procedures"],
-    image: "PASTE_PROJECT_8_BASE64_HERE",
+    image: "",
     link: "https://github.com/namankashana/Hospital-Operations-Analysis"
   },
   {
@@ -1116,7 +1162,7 @@ const PROJECTS = [
     title: "Netflix Content Analysis",
     description: "Content growth by year, genre and country.",
     skills: ["Cleaning Missing Values", "Groupby", "Plotting"],
-    image: "PASTE_PROJECT_9_BASE64_HERE",
+    image: "",
     link: "https://github.com/namankashana/Netflix-Content-Analysis"
   },
   {
@@ -1125,286 +1171,197 @@ const PROJECTS = [
     title: "E-commerce Customer Segmentation (RFM)",
     description: "Group customers by how recently, how often and how much they buy.",
     skills: ["Merge", "Date Handling", "qcut"],
-    image: "PASTE_PROJECT_10_BASE64_HERE",
+    image: "",
     link: "https://github.com/namankashana/E-commerce-Customer-Segmentation-RFM-"
   },
   {
     id: 11,
     category: "NumPy",
     title: "Student Marks Analyser",
-    description: "Averages, percentiles, rankings, pass/fail and subject correlations for a large set of students.",
-    skills: ["Arrays", "Broadcasting", "Boolean Filtering", "Statistics"],
-    image: "PASTE_PROJECT_11_BASE64_HERE",
+    description: "Averages, percentiles, pass/fail rates, and subject-wise score distributions using arrays.",
+    skills: ["Arrays", "Broadcasting", "Statistics"],
+    image: "",
     link: "https://github.com/namankashana/Student-Marks-Analyser"
   },
   {
     id: 12,
-    category: "Python + MySQL + Tkinter",
+    category: "Python Tkinter",
     title: "Inventory and Billing System",
-    description: "Add products, update stock, create bills, get low-stock alerts and view a sales report.",
-    skills: ["Python", "MySQL", "Tkinter"],
-    image: "PASTE_PROJECT_12_BASE64_HERE",
-    link: ""
+    description: "Desktop billing and stock management app backed by MySQL with invoice generation.",
+    skills: ["Python", "Tkinter", "MySQL", "CRUD"],
+    image: "",
+    link: "https://github.com/namankashana/Inventory-and-Billing-System"
   },
   {
     id: 13,
-    category: "Python + MySQL + Tkinter",
+    category: "Python Tkinter",
     title: "Student Management System",
-    description: "Student records, attendance, marks, search and CSV export.",
-    skills: ["Python", "MySQL", "Tkinter", "CSV Export"],
-    image: "PASTE_PROJECT_13_BASE64_HERE",
-    link: ""
+    description: "GUI application to add, search, update, and delete student records in MySQL.",
+    skills: ["Python", "Tkinter", "MySQL", "Search & Filter"],
+    image: "",
+    link: "https://github.com/namankashana/Student-Management-System"
   }
 ];
 
-const CATEGORIES = [
-  "Excel",
-  "Power BI",
-  "MySQL",
-  "Pandas",
-  "NumPy",
-  "Python + MySQL + Tkinter"
-];
+// Category accent colors for SVG previews
+const CAT_COLORS = {
+  "Excel": "#22c55e",
+  "Power BI": "#f59e0b",
+  "MySQL": "#38bdf8",
+  "Pandas": "#a78bfa",
+  "NumPy": "#fb7185",
+  "Python Tkinter": "#fbbf24"
+};
 
-(function initAvatarFallback() {
-  const frame = document.getElementById("avatarFrame");
-  const img = document.getElementById("avatarImg");
-  if (!frame || !img) return;
-  img.addEventListener("error", () => {
-    frame.classList.add("is-missing");
+// Render projects & filters
+const grid = document.getElementById("projectsGrid");
+const filterBar = document.getElementById("categoryFilterBar");
+const totalBadge = document.getElementById("totalProjectsCount");
+const heroTotal = document.getElementById("heroTotalProjects");
+const activeFilterLabel = document.getElementById("activeFilterLabel");
+
+let currentCategory = "All";
+
+function isPlaceholder(src) {
+  return !src || src.includes("PASTE_PROJECT_") || src.trim() === "";
+}
+
+function getProjectImage(p) {
+  if (!isPlaceholder(p.image)) return p.image;
+  return makePreviewSVG(p.category, p.title, CAT_COLORS[p.category] || "#f59e0b");
+}
+
+function renderFilters() {
+  const categories = ["All", ...new Set(PROJECTS.map(p => p.category))];
+  filterBar.innerHTML = "";
+
+  categories.forEach(cat => {
+    const count = cat === "All" ? PROJECTS.length : PROJECTS.filter(p => p.category === cat).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "filter-btn" + (cat === currentCategory ? " active" : "");
+    btn.innerHTML = `<span>${cat}</span><span class="count-num">${count}</span>`;
+    btn.addEventListener("click", () => {
+      currentCategory = cat;
+      renderFilters();
+      renderProjects();
+    });
+    filterBar.appendChild(btn);
   });
-})();
+}
 
-(function initProjectsAndCounters() {
-  const totalEl = document.getElementById("totalProjectsCount");
-  const filterBar = document.getElementById("categoryFilterBar");
-  const projectsGrid = document.getElementById("projectsGrid");
-  const activeLabel = document.getElementById("activeFilterLabel");
+function renderProjects() {
+  const list = currentCategory === "All"
+    ? PROJECTS
+    : PROJECTS.filter(p => p.category === currentCategory);
 
-  if (!filterBar || !projectsGrid) return;
+  totalBadge.textContent = String(PROJECTS.length);
+  if (heroTotal) heroTotal.textContent = String(PROJECTS.length);
+  activeFilterLabel.textContent = currentCategory === "All"
+    ? `Showing all ${list.length} projects`
+    : `Showing ${list.length} ${currentCategory} project${list.length > 1 ? "s" : ""}`;
 
-  if (totalEl) {
-    totalEl.textContent = String(PROJECTS.length);
-  }
+  grid.innerHTML = list.map(p => {
+    const imgSrc = getProjectImage(p);
+    const fallbackSrc = makePreviewSVG(p.category, p.title, CAT_COLORS[p.category] || "#f59e0b");
+    const skillsHtml = p.skills.map(s => `<span>${s}</span>`).join("");
 
-  const counts = {};
-  CATEGORIES.forEach((cat) => {
-    counts[cat] = PROJECTS.filter((p) => p.category === cat).length;
+    return `
+      <article class="project-card">
+        <div class="project-thumb-wrap">
+          <img
+            src="${imgSrc}"
+            alt="${p.title} preview"
+            class="project-thumb"
+            loading="lazy"
+            onerror="this.onerror=null; this.src='${fallbackSrc}';"
+          >
+          <div class="project-thumb-fallback">${p.category} &bull; ${p.title}</div>
+        </div>
+        <div class="project-body">
+          <div class="project-meta">
+            <span>${p.category}</span>
+            <span>#${String(p.id).padStart(2, "0")}</span>
+          </div>
+          <h3>${p.title}</h3>
+          <p>${p.description}</p>
+          <div class="project-skills">${skillsHtml}</div>
+          <a class="project-link" href="${p.link}" target="_blank" rel="noopener">View on GitHub &#8599;</a>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+renderFilters();
+renderProjects();
+
+// Mobile menu toggle
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
+if (menuToggle && navLinks) {
+  menuToggle.addEventListener("click", () => {
+    const open = navLinks.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded", String(open));
   });
-
-  let currentCategory = "All";
-
-  function renderFilterButtons() {
-    filterBar.innerHTML = "";
-
-    const allBtn = document.createElement("button");
-    allBtn.type = "button";
-    allBtn.className = "filter-btn" + (currentCategory === "All" ? " active" : "");
-    allBtn.innerHTML = `<span>All</span><span class="count-num">${PROJECTS.length}</span>`;
-    allBtn.addEventListener("click", () => {
-      currentCategory = "All";
-      renderFilterButtons();
-      renderCards();
+  navLinks.querySelectorAll("a").forEach(a => {
+    a.addEventListener("click", () => {
+      navLinks.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
     });
-    filterBar.appendChild(allBtn);
+  });
+}
 
-    CATEGORIES.forEach((cat) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "filter-btn" + (currentCategory === cat ? " active" : "");
-      btn.innerHTML = `<span>${cat}</span><span class="count-num">${counts[cat]}</span>`;
-      btn.addEventListener("click", () => {
-        currentCategory = cat;
-        renderFilterButtons();
-        renderCards();
-      });
-      filterBar.appendChild(btn);
-    });
-  }
+// Gmail Inquiry form
+const inquiryForm = document.getElementById("inquiryForm");
+const formStatus = document.getElementById("formStatus");
+if (inquiryForm) {
+  inquiryForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("inqName").value.trim();
+    const email = document.getElementById("inqEmail").value.trim();
+    const subject = document.getElementById("inqSubject").value.trim();
+    const message = document.getElementById("inqMessage").value.trim();
+    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=namankashana@gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.open(gmailUrl, "_blank", "noopener");
+    if (formStatus) formStatus.textContent = "Opening Gmail compose window...";
+  });
+}
 
-  function renderCards() {
-    const filtered = currentCategory === "All"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === currentCategory);
-
-    if (activeLabel) {
-      activeLabel.textContent = currentCategory === "All"
-        ? `Showing all ${filtered.length} projects`
-        : `Showing ${filtered.length} of ${PROJECTS.length} projects in ${currentCategory}`;
-    }
-
-    projectsGrid.innerHTML = "";
-
-    filtered.forEach((proj) => {
-      const card = document.createElement("article");
-      card.className = "project-card";
-
-      const thumbWrap = document.createElement("div");
-      thumbWrap.className = "project-thumb-wrap";
-
-      const img = document.createElement("img");
-      img.className = "project-thumb";
-      img.src = proj.image;
-      img.alt = `${proj.title} preview`;
-      img.loading = "lazy";
-      img.addEventListener("error", () => {
-        thumbWrap.classList.add("is-missing");
-      });
-
-      const fallback = document.createElement("div");
-      fallback.className = "project-thumb-fallback";
-      fallback.textContent = `Preview image: ${proj.title}`;
-
-      thumbWrap.appendChild(img);
-      thumbWrap.appendChild(fallback);
-
-      const body = document.createElement("div");
-      body.className = "project-body";
-
-      const meta = document.createElement("div");
-      meta.className = "project-meta";
-      meta.innerHTML = `<span>${proj.category}</span><span>#${String(proj.id).padStart(2, "0")}</span>`;
-
-      const h3 = document.createElement("h3");
-      h3.textContent = proj.title;
-
-      const p = document.createElement("p");
-      p.textContent = proj.description;
-
-      const skillsDiv = document.createElement("div");
-      skillsDiv.className = "project-skills";
-      proj.skills.forEach((sk) => {
-        const tag = document.createElement("span");
-        tag.textContent = sk;
-        skillsDiv.appendChild(tag);
-      });
-
-      body.appendChild(meta);
-      body.appendChild(h3);
-      body.appendChild(p);
-      body.appendChild(skillsDiv);
-
-      if (proj.link) {
-        const linkBtn = document.createElement("a");
-        linkBtn.className = "project-link";
-        linkBtn.href = proj.link;
-        linkBtn.target = "_blank";
-        linkBtn.rel = "noopener noreferrer";
-        linkBtn.innerHTML = "View on GitHub &#8599;";
-        body.appendChild(linkBtn);
-      }
-
-      card.appendChild(thumbWrap);
-      card.appendChild(body);
-      projectsGrid.appendChild(card);
-    });
-  }
-
-  renderFilterButtons();
-  renderCards();
-})();
-
-(function initStarfield() {
-  const canvas = document.getElementById("starfield");
-  if (!canvas) return;
+// Twinkling starfield background
+const canvas = document.getElementById("starfield");
+if (canvas) {
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  let width = 0;
-  let height = 0;
   let stars = [];
-  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const count = Math.min(220, Math.max(90, Math.floor((width * height) / 7500)));
-    stars = Array.from({ length: count }, (_, idx) => {
-      const isWarm = idx % 9 === 0;
-      return {
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: Math.random() * 1.45 + 0.35,
-        baseAlpha: Math.random() * 0.65 + 0.25,
-        twinkleSpeed: Math.random() * 0.022 + 0.006,
-        phase: Math.random() * Math.PI * 2,
-        tint: isWarm ? "251, 191, 36" : "243, 245, 249"
-      };
-    });
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const count = Math.min(140, Math.floor((canvas.width * canvas.height) / 10000));
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.4 + 0.3,
+      a: Math.random(),
+      d: (Math.random() * 0.015 + 0.005) * (Math.random() > 0.5 ? 1 : -1)
+    }));
   }
-
-  let tick = 0;
   function draw() {
-    ctx.clearRect(0, 0, width, height);
-    tick += 1;
-
-    for (let i = 0; i < stars.length; i += 1) {
-      const s = stars[i];
-      const alpha = reducedMotion
-        ? s.baseAlpha
-        : Math.max(0.08, Math.min(1, s.baseAlpha + Math.sin(tick * s.twinkleSpeed + s.phase) * 0.28));
-
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      s.a += s.d;
+      if (s.a <= 0.1 || s.a >= 1) s.d *= -1;
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${s.tint}, ${alpha.toFixed(3)})`;
+      ctx.fillStyle = `rgba(255, 244, 214, ${s.a.toFixed(2)})`;
       ctx.fill();
     }
-
-    if (!reducedMotion) {
-      requestAnimationFrame(draw);
-    }
+    requestAnimationFrame(draw);
   }
-
-  window.addEventListener("resize", () => {
-    resize();
-    if (reducedMotion) draw();
-  });
-
   resize();
   draw();
-})();
-
-(function initNavAndForm() {
-  const toggle = document.getElementById("menuToggle");
-  const links = document.getElementById("navLinks");
-  if (toggle && links) {
-    toggle.addEventListener("click", () => {
-      const isOpen = links.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", String(isOpen));
-    });
-    links.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => {
-        links.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-      });
-    });
-  }
-
-  const form = document.getElementById("inquiryForm");
-  const statusEl = document.getElementById("formStatus");
-  if (form) {
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = (document.getElementById("inqName") || {}).value || "";
-      const email = (document.getElementById("inqEmail") || {}).value || "";
-      const subject = (document.getElementById("inqSubject") || {}).value || "";
-      const message = (document.getElementById("inqMessage") || {}).value || "";
-
-      const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
-      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=namankashana@gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-      if (statusEl) {
-        statusEl.textContent = "Opening Gmail compose window...";
-      }
-      window.open(gmailUrl, "_blank", "noopener");
-    });
-  }
-})();
+  window.addEventListener("resize", resize);
+}
 </script>
 </body>
 </html>
